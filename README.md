@@ -1,0 +1,17 @@
+# Team 4 - Topic 6: Heart Disease
+
+## Questions
+
+1. Does the prevalence of heart disease differ among patients with different types of chest pain?
+2. Does the maximum heart rate achieved differ between patients with and without heart disease?
+3. Is exercise-induced angina associated with heart disease?
+
+## Data
+
+The [`data/`](data/) directory contains the Topic 6 heart disease data from the UCI Machine Learning Repository. This project uses the **Heart Disease (Cleveland Clinic)** dataset.
+
+- Size: 303 patients and 14 columns
+- Column names and codes: [`data/heart-disease.names`](data/heart-disease.names)
+- License: CC BY 4.0
+- Source: [UCI Heart Disease dataset](https://archive.ics.uci.edu/static/public/45/heart+disease.zip)
+
