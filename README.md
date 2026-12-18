@@ -14,5 +14,3 @@ The [`data/`](data/) directory contains the Topic 6 heart disease data from the 
 - Column names and codes: [`data/heart-disease.names`](data/heart-disease.names)
 - License: CC BY 4.0
 - Source: [UCI Heart Disease dataset](https://archive.ics.uci.edu/static/public/45/heart+disease.zip)
-
-## Action
