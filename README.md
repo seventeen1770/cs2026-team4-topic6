@@ -15,3 +15,12 @@ The [`data/`](data/) directory contains the Topic 6 heart disease data from the 
 - License: CC BY 4.0
 - Source: [UCI Heart Disease dataset](https://archive.ics.uci.edu/static/public/45/heart+disease.zip)
 
+## Reproduce the cleaned dataset
+
+From the repository root, run:
+
+```sh
+python3 scripts/clean_cleveland.py data/processed.cleveland.data data/cleveland_clean.csv
+```
+
+The cleaned CSV retains all 303 records. See [DATA_CLEANING.md](DATA_CLEANING.md) for the cleaning rules and [the Q2 results](results/q2/README.md) for the analysis and its reproduction steps.

@@ -1,0 +1,2 @@
+contrast,difference_bpm,ci95_lower_bpm,ci95_upper_bpm,welch_t,degrees_of_freedom,two_sided_p,excluded_rows
+recorded disease minus no recorded disease,-19.11905597473242,-23.90911502190803,-14.328996927556808,-7.857935605524213,272.2685188386425,9.106165923728838e-14,0
