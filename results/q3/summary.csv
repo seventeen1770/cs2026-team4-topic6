@@ -1,0 +1,3 @@
+exang,exercise_induced_angina,no_recorded_disease,recorded_disease,n,disease_proportion,wilson_ci95_lower,wilson_ci95_upper
+0,No,141,63,204,0.3088235294117647,0.24944725036619203,0.3752667001488926
+1,Yes,23,76,99,0.7676767676767676,0.6754474972079758,0.8399088640082377
