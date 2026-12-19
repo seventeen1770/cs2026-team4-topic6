@@ -10,4 +10,4 @@ ChatGPT assisted with the data-cleaning and Q2 analysis scripts, validation, and
 
 ### Q3: Exercise-induced angina and heart disease
 
-GPT assisted with creating the visualization, checking the statistical results, and drafting the interpretation of the results and limitations.
+GPT assisted with Q3 analysis scripts, creating the visualization, and drafting the interpretation of the limitations.

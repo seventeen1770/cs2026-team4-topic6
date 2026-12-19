@@ -146,133 +146,9 @@ def plot_results(groups, destination):
     plt.close(fig)
 
 
-def write_report(groups, m, destination):
-    no, yes = groups
-    table_rows = "\n".join(
-        f"| {g['exercise_induced_angina']} | {g['no_recorded_disease']} | "
-        f"{g['recorded_disease']} | {g['n']} | {100*g['disease_proportion']:.1f}% | "
-        f"{100*g['wilson_ci95_lower']:.1f}% to {100*g['wilson_ci95_upper']:.1f}% |"
-        for g in groups
-    )
-    evidence = (
-        "There is statistical evidence of an association in this sample."
-        if m["primary_p"] < m["alpha"] else
-        "There is insufficient statistical evidence of an association in this sample."
-    )
-    direction = "higher" if m["prevalence_difference_percentage_points"] >= 0 else "lower"
-    frequency_comparison = (
-        "more common" if yes["disease_proportion"] > no["disease_proportion"]
-        else "less common" if yes["disease_proportion"] < no["disease_proportion"]
-        else "equally common"
-    )
-    expected_description = (
-        "above the usual threshold of 5" if m["minimum_expected_count"] >= 5
-        else "below the usual threshold of 5, so Fisher's exact test is primary"
-    )
-    adjusted_conclusion = (
-        "still below 0.05" if m["bonferroni_p_for_three_questions"] < m["alpha"]
-        else "not below 0.05"
-    )
-    report = f"""# Q3: Is exercise-induced angina associated with heart disease?
-
-{evidence} Recorded heart disease was {frequency_comparison} among patients with exercise-induced angina:
-**{100*yes['disease_proportion']:.1f}% versus {100*no['disease_proportion']:.1f}%**.
-This is an observational analysis of existing records, not a randomized experiment.
-
-![Recorded heart disease proportions by exercise-induced angina](exang_heart_disease.png)
-
-## Data and definitions
-
-We used [the cleaned Cleveland dataset](../../data/cleveland_clean.csv), derived from the
-[UCI Heart Disease dataset](https://archive.ics.uci.edu/dataset/45/heart+disease).
-`exang = 1` indicates exercise-induced angina; `exang = 0` indicates its absence.
-`heart_disease = 1` means a recorded diagnosis (`num` = 1–4), while `heart_disease = 0`
-corresponds to `num = 0`. The outcome reflects the dataset's angiographic disease definition;
-it does not cover every form of heart disease.
-
-All **{m['analyzed_rows']} records** were included; no rows were excluded. The analysis verifies
-the required columns, valid category codes, no missing values in `exang`, `heart_disease`, or
-`num`, and consistency of `heart_disease` with `num`. Missing `ca` or `thal` values do not
-affect this question. Raw and cleaned input files are left unchanged.
-
-## Results
-
-| Exercise-induced angina | No recorded disease | Recorded disease | Total | Disease proportion | 95% Wilson CI |
-|---|---:|---:|---:|---:|---:|
-{table_rows}
-
-The recorded disease proportion was **{abs(m['prevalence_difference_percentage_points']):.1f} percentage points {direction}**
-in the angina group. These are proportions within this clinical sample, not estimates of
-population-wide prevalence or future incidence.
-
-### Hypothesis test and effect size
-
-- **Null hypothesis:** exercise-induced angina and recorded heart disease are independent.
-- **Alternative hypothesis:** the two variables are associated. The analysis does not assume a direction in advance.
-- **Primary test:** {m['primary_test']}, with a significance level of 0.05.
-  Pearson's chi-square is calculated without Yates' continuity correction. The smallest
-  expected count is {m['minimum_expected_count']:.2f}, {expected_description}.
-  If an input table has a smaller expected count, the script uses two-sided Fisher's exact test as primary instead.
-- **Pearson result:** chi-square({m['degrees_of_freedom']}) = {m['pearson_chi2']:.2f}, p = {m['pearson_p']:.3e}.
-- **Sensitivity check:** two-sided Fisher's exact p = {m['fisher_two_sided_p']:.3e}.
-- **Sample odds ratio:** {m['odds_ratio_yes_vs_no']:.2f}; 95% log-Wald CI
-  {m['odds_ratio_ci95_lower']:.2f} to {m['odds_ratio_ci95_upper']:.2f}, comparing angina present with absent.
-
-At alpha = 0.05, {evidence[0].lower() + evidence[1:]}
-The odds ratio describes the odds of an existing recorded diagnosis. It does **not** mean
-the probability of disease, or the risk of developing disease, is {m['odds_ratio_yes_vs_no']:.2f} times greater.
-The figure shows the observed disease proportions. Their 95% Wilson confidence intervals
-are reported in the table above; the hypothesis test uses the full 2 x 2 table.
-
-## Limitations
-
-1. **Association, not causation.** These records do not establish temporal order or randomize
-   angina status. The result cannot show that exercise-induced angina causes heart disease.
-2. **Unadjusted comparison.** Age, sex, chest pain type, medications, and exercise-test factors
-   could influence the observed relationship. No adjustment for these factors was made;
-   confounding and independent predictive value have not been assessed.
-3. **Limited generalizability.** This is a small, historical Cleveland clinical sample, not a
-   random population sample. Selection and referral patterns may affect the association.
-   Results may differ in other hospitals, populations, or contemporary practice.
-4. **Simplified measurement.** Angina is recorded as yes/no, and diagnosis codes 1–4 are
-   collapsed into one group. Symptom intensity and distinctions among diagnosis codes are
-   not analyzed. Diagnostic and symptom-recording errors cannot be ruled out from these files.
-5. **Not a standalone diagnostic rule.** {yes['no_recorded_disease']} of {yes['n']} patients with angina had no
-   recorded disease, while {no['recorded_disease']} of {no['n']} without angina had recorded disease.
-   Neither symptom status establishes or excludes a diagnosis, and there is no external validation here.
-6. **Inference assumptions and multiple questions.** Tests and intervals assume independent
-   patient observations; selection bias and systematic measurement errors are not represented
-   by the intervals. Q3 is one of three planned questions. The primary p-value is unadjusted;
-   a conservative Bonferroni adjustment for three primary tests gives
-   p = {m['bonferroni_p_for_three_questions']:.3e}, {adjusted_conclusion}.
-
-## Reproduce
-
-Run from the repository root with SciPy and Matplotlib installed:
-
-```sh
-python3 scripts/analyze_q3.py data/cleveland_clean.csv results/q3
-```
-
-This regenerates this report, `summary.csv`, and the PNG figure.
-The script validates all input before writing results and stops on missing or invalid
-Q3 fields. It does not impute values, drop records, or modify the input.
-The reported log-Wald odds-ratio interval requires four nonzero table cells; the script
-stops if any cell is zero instead of adding an undisclosed correction.
-
-Methods reference: SciPy documentation for
-[Pearson's chi-square test](https://docs.scipy.org/doc/scipy-1.11.4/reference/generated/scipy.stats.chi2_contingency.html)
-and [Fisher's exact test](https://docs.scipy.org/doc/scipy-1.11.4/reference/generated/scipy.stats.fisher_exact.html).
-
-**AI use:** ChatGPT assisted with the analysis script, statistical checks, visualization,
-and drafting the interpretation and limitations. See [AI_USAGE.md](../../AI_USAGE.md).
-"""
-    (destination / "README.md").write_text(report, encoding="utf-8")
-
-
 def main(source, destination):
     # Prevent an output filename from overwriting the input if paths are misconfigured.
-    outputs = ["README.md", "summary.csv", "exang_heart_disease.png"]
+    outputs = ["summary.csv", "exang_heart_disease.png"]
     if source.resolve() in {(destination / name).resolve() for name in outputs}:
         raise ValueError("Choose an output directory that will not overwrite the input")
     table = read_table(source)
@@ -280,7 +156,6 @@ def main(source, destination):
     destination.mkdir(parents=True, exist_ok=True)
     write_csv(destination / "summary.csv", groups)
     plot_results(groups, destination)
-    write_report(groups, metrics, destination)
     print(f"n={metrics['analyzed_rows']}; table={table}")
     print(f"{metrics['primary_test']}: p={metrics['primary_p']:.6g}; "
           f"OR={metrics['odds_ratio_yes_vs_no']:.4f} "
