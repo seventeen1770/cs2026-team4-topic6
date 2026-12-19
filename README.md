@@ -24,3 +24,11 @@ python3 scripts/clean_cleveland.py data/processed.cleveland.data data/cleveland_
 ```
 
 The cleaned CSV retains all 303 records. See [DATA_CLEANING.md](DATA_CLEANING.md) for the cleaning rules and [the Q2 results](results/q2/README.md) for the analysis and its reproduction steps.
+
+## Q3: Exercise-induced angina and heart disease
+
+See [the Q3 analysis](results/q3/README.md) for a visualization and statistical results. Reproduce it from the repository root:
+
+```sh
+python3 scripts/analyze_q3.py data/cleveland_clean.csv results/q3
+```

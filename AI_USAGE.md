@@ -7,3 +7,7 @@
 ### Data cleaning and Q2
 
 ChatGPT assisted with the data-cleaning and Q2 analysis scripts, validation, and plotting.
+
+### Q3: Exercise-induced angina and heart disease
+
+GPT assisted with creating the visualization, checking the statistical results, and drafting the interpretation of the results and limitations.
