@@ -6,11 +6,11 @@
 
 ## データと方法
 
-- データ: `data/processed.cleveland.data`（303人）
+- データ: `data/cleveland_clean.csv`（303人、14項目と派生した心疾患有無の列）
 - 心疾患あり: `num` が1〜4、なし: `num` が0
 - 胸痛タイプごとの有病割合と95% Wilson信頼区間を算出
 - Pearsonのカイ二乗検定で、胸痛タイプと心疾患の有無の関連を検定
-- 解析対象項目に欠損はなく、303人全員を解析した
+- `ca` に4件、`thal` に2件の欠損があるが、解析対象項目に欠損はなく303人全員を解析した
 
 ## 結果
 
@@ -33,7 +33,12 @@ Clevelandデータでは、心疾患の有病割合は胸痛タイプによっ�
 
 ## 再実行
 
-リポジトリ内で `python analysis_q1.py` を実行すると、表と検定結果を再計算できる。
+リポジトリのルートで以下を実行すると、清掃済みデータの生成と表・検定結果の再計算ができる。
+
+```sh
+python scripts/clean_cleveland.py data/processed.cleveland.data data/cleveland_clean.csv
+python analysis_q1.py
+```
 
 ---
 
@@ -45,11 +50,11 @@ To examine whether heart-disease prevalence differs among patients with differen
 
 ## Data and Methods
 
-- Data: `data/processed.cleveland.data` (303 patients)
+- Data: `data/cleveland_clean.csv` (303 patients, 14 source fields plus a derived heart-disease indicator)
 - Heart disease was defined as `num` = 1–4; no heart disease as `num` = 0.
 - Prevalence and 95% Wilson confidence intervals were calculated for each chest-pain type.
 - A Pearson chi-square test assessed the association between chest-pain type and heart-disease status.
-- There were no missing values in the analysis variables, so all 303 patients were included.
+- `ca` had 4 missing values and `thal` had 2; the analysis variables were complete, so all 303 patients were included.
 
 ## Results
 
@@ -72,4 +77,9 @@ These sample proportions should not be interpreted as population-wide prevalence
 
 ## Reproducibility
 
-Run `python analysis_q1.py` from the repository directory to reproduce the table and test results.
+Run these commands from the repository root to regenerate the cleaned data and reproduce the table and test results:
+
+```sh
+python scripts/clean_cleveland.py data/processed.cleveland.data data/cleveland_clean.csv
+python analysis_q1.py
+```

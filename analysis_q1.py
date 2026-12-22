@@ -6,7 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 
 
-DATA_PATH = Path(__file__).resolve().parent / "data" / "processed.cleveland.data"
+DATA_PATH = Path(__file__).resolve().parent / "data" / "cleveland_clean.csv"
 CHEST_PAIN_TYPES = {
     1: "Typical angina",
     2: "Atypical angina",
@@ -46,18 +46,26 @@ def main() -> None:
     used_rows = 0
     excluded_rows = 0
 
-    with DATA_PATH.open(newline="", encoding="utf-8") as data_file:
-        for row_number, row in enumerate(csv.reader(data_file), start=1):
-            if len(row) != 14:
-                raise ValueError(f"Expected 14 columns on row {row_number}, got {len(row)}")
+    with DATA_PATH.open(newline="", encoding="utf-8-sig") as data_file:
+        reader = csv.DictReader(data_file)
+        required_columns = {"cp", "num", "heart_disease"}
+        if not reader.fieldnames or not required_columns.issubset(reader.fieldnames):
+            raise ValueError(f"Input must contain these columns: {sorted(required_columns)}")
 
-            chest_pain, disease_severity = row[2].strip(), row[13].strip()
-            if chest_pain == "?" or disease_severity == "?":
+        for row_number, row in enumerate(reader, start=2):
+            if None in row:
+                raise ValueError(f"Unexpected extra fields on row {row_number}")
+            chest_pain = (row["cp"] or "").strip()
+            disease_severity = (row["num"] or "").strip()
+            if chest_pain in {"", "?"} or disease_severity in {"", "?"}:
                 excluded_rows += 1
                 continue
 
             chest_pain_code = int(float(chest_pain))
             severity = int(float(disease_severity))
+            derived_outcome = (row["heart_disease"] or "").strip()
+            if derived_outcome != str(int(severity > 0)):
+                raise ValueError(f"Inconsistent heart-disease label on row {row_number}")
             if chest_pain_code not in CHEST_PAIN_TYPES:
                 raise ValueError(
                     f"Unexpected chest-pain code {chest_pain_code} on row {row_number}"

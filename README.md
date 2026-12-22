@@ -14,3 +14,23 @@ The [`data/`](data/) directory contains the Topic 6 heart disease data from the 
 - Column names and codes: [`data/heart-disease.names`](data/heart-disease.names)
 - License: CC BY 4.0
 - Source: [UCI Heart Disease dataset](https://archive.ics.uci.edu/static/public/45/heart+disease.zip)
+
+## Reproduce the cleaned dataset and analyses
+
+From the repository root, generate the cleaned CSV and rerun Q1:
+
+```sh
+python scripts/clean_cleveland.py data/processed.cleveland.data data/cleveland_clean.csv
+python analysis_q1.py
+```
+
+The cleaning retains all 303 records, preserves the original 14 fields, and adds a binary `heart_disease` field. See [DATA_CLEANING.md](DATA_CLEANING.md) for details and [Q1_REPORT.md](Q1_REPORT.md) for results.
+
+Q2 and Q3 require SciPy and Matplotlib. Reproduce their summaries and figures with:
+
+```sh
+python scripts/analyze_q2.py data/cleveland_clean.csv results/q2
+python scripts/analyze_q3.py data/cleveland_clean.csv results/q3
+```
+
+See the [Q2 results](results/q2/README.md) and [Q3 results](results/q3/README.md).
