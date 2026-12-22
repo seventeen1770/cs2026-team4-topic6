@@ -17,20 +17,18 @@ The [`data/`](data/) directory contains the Topic 6 heart disease data from the 
 
 ## Reproduce the cleaned dataset and analyses
 
-From the repository root, generate the cleaned CSV and rerun Q1:
+From the repository root, generate the cleaned CSV and reproduce all three analyses:
 
 ```sh
 python scripts/clean_cleveland.py data/processed.cleveland.data data/cleveland_clean.csv
 python analysis_q1.py
+python3 scripts/analyze_q2.py data/cleveland_clean.csv results/q2
+python3 scripts/analyze_q3.py data/cleveland_clean.csv results/q3
 ```
 
-The cleaning retains all 303 records, preserves the original 14 fields, and adds a binary `heart_disease` field. See [DATA_CLEANING.md](DATA_CLEANING.md) for details and [Q1_REPORT.md](Q1_REPORT.md) for results.
+The cleaning retains all 303 records, preserves the original 14 fields, and adds a binary `heart_disease` field. See [DATA_CLEANING.md](DATA_CLEANING.md) for the cleaning rules, [Q1_REPORT.md](Q1_REPORT.md) for Q1, [the Q2 results](results/q2/README.md), and [the Q3 results](results/q3/README.md).
 
-Q2 and Q3 require SciPy and Matplotlib. Reproduce their summaries and figures with:
+Q2 and Q3 require SciPy and Matplotlib. Both original figures from `main` and the figures from `upark-updates` are retained:
 
-```sh
-python scripts/analyze_q2.py data/cleveland_clean.csv results/q2
-python scripts/analyze_q3.py data/cleveland_clean.csv results/q3
-```
-
-See the [Q2 results](results/q2/README.md) and [Q3 results](results/q3/README.md).
+- [Q2 figure from `upark-updates`](results/q2/max_heart_rate_upark.png)
+- [Q3 figure from `upark-updates`](results/q3/exang_heart_disease_upark.png)
