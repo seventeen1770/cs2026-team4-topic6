@@ -1,0 +1,5 @@
+chest_pain_code,chest_pain_type,heart_disease_cases,total_patients,prevalence,ci95_lower,ci95_upper
+1,Typical angina,7,23,0.304348,0.156040,0.508658
+2,Atypical angina,9,50,0.180000,0.097702,0.307961
+3,Non-anginal pain,18,86,0.209302,0.136698,0.306766
+4,Asymptomatic,105,144,0.729167,0.651332,0.795092

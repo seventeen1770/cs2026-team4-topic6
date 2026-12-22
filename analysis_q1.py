@@ -5,8 +5,17 @@ import math
 from collections import defaultdict
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
 
-DATA_PATH = Path(__file__).resolve().parent / "data" / "cleveland_clean.csv"
+
+ROOT_DIR = Path(__file__).resolve().parent
+DATA_PATH = ROOT_DIR / "data" / "cleveland_clean.csv"
+OUTPUT_DIR = ROOT_DIR / "results" / "q1"
+SUMMARY_PATH = OUTPUT_DIR / "summary.csv"
+FIGURE_PATH = OUTPUT_DIR / "prevalence_by_chest_pain.png"
 CHEST_PAIN_TYPES = {
     1: "Typical angina",
     2: "Atypical angina",
@@ -39,6 +48,87 @@ def chi_square_survival_df3(statistic: float) -> float:
     return math.erfc(root) + math.sqrt(2 * statistic / math.pi) * math.exp(
         -statistic / 2
     )
+
+
+def save_outputs(
+    summary: list[tuple[int, str, int, int, float, float, float]],
+) -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    with SUMMARY_PATH.open("w", newline="", encoding="utf-8") as summary_file:
+        writer = csv.writer(summary_file, lineterminator="\n")
+        writer.writerow(
+            [
+                "chest_pain_code",
+                "chest_pain_type",
+                "heart_disease_cases",
+                "total_patients",
+                "prevalence",
+                "ci95_lower",
+                "ci95_upper",
+            ]
+        )
+        for code, label, cases, total, prevalence, lower, upper in summary:
+            writer.writerow(
+                [
+                    code,
+                    label,
+                    cases,
+                    total,
+                    f"{prevalence:.6f}",
+                    f"{lower:.6f}",
+                    f"{upper:.6f}",
+                ]
+            )
+
+    labels = [row[1] for row in summary]
+    prevalences = [row[4] for row in summary]
+    lower_errors = [row[4] - row[5] for row in summary]
+    upper_errors = [row[6] - row[4] for row in summary]
+    positions = list(range(len(summary)))
+    colors = ["#8cc6c0", "#9eb8d3", "#edb489", "#d98a8a"]
+
+    fig, ax = plt.subplots(figsize=(8, 5), layout="constrained")
+    bars = ax.bar(
+        positions,
+        prevalences,
+        color=colors,
+        edgecolor="#435062",
+        zorder=2,
+    )
+    ax.errorbar(
+        positions,
+        prevalences,
+        yerr=[lower_errors, upper_errors],
+        fmt="none",
+        ecolor="#14273b",
+        capsize=5,
+        linewidth=1.4,
+        zorder=3,
+    )
+    for bar, row in zip(bars, summary):
+        _, _, cases, total, prevalence, _, upper = row
+        ax.annotate(
+            f"{prevalence:.1%} ({cases}/{total})",
+            xy=(bar.get_x() + bar.get_width() / 2, upper),
+            xytext=(0, 5),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+        )
+
+    ax.set_xticks(positions, labels)
+    ax.set_ylim(0, 1)
+    ax.yaxis.set_major_formatter(PercentFormatter(1))
+    ax.set_xlabel("Chest-pain type")
+    ax.set_ylabel("Heart-disease prevalence")
+    ax.set_title("Heart-disease prevalence by chest-pain type")
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", alpha=0.22)
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.savefig(FIGURE_PATH, dpi=220, facecolor="white")
+    plt.close(fig)
 
 
 def main() -> None:
@@ -98,18 +188,34 @@ def main() -> None:
     degrees_of_freedom = (len(CHEST_PAIN_TYPES) - 1) * (2 - 1)
     p_value = chi_square_survival_df3(chi_square)
 
+    summary = []
+    for code, label in CHEST_PAIN_TYPES.items():
+        no_disease, disease = counts[code]
+        group_total = no_disease + disease
+        lower, upper = wilson_interval(disease, group_total)
+        summary.append(
+            (
+                code,
+                label,
+                disease,
+                group_total,
+                disease / group_total,
+                lower,
+                upper,
+            )
+        )
+
+    save_outputs(summary)
+
     print("Q1: Heart-disease prevalence by chest-pain type")
     print(f"Source: {DATA_PATH.name}; observations analyzed: {used_rows}; excluded: {excluded_rows}")
     print("Heart disease is defined as Cleveland outcome (num) > 0.")
     print()
     print(f"{'Code':>4}  {'Chest-pain type':<20} {'Cases':>8} {'Prevalence (95% Wilson CI)':>30}")
-    for code, label in CHEST_PAIN_TYPES.items():
-        no_disease, disease = counts[code]
-        group_total = no_disease + disease
-        lower, upper = wilson_interval(disease, group_total)
+    for code, label, disease, group_total, prevalence, lower, upper in summary:
         print(
             f"{code:>4}  {label:<20} {disease:>3}/{group_total:<4} "
-            f"{disease / group_total:>6.1%} ({lower:.1%}-{upper:.1%})"
+            f"{prevalence:>6.1%} ({lower:.1%}-{upper:.1%})"
         )
 
     print()
@@ -123,6 +229,8 @@ def main() -> None:
     else:
         print("At alpha = 0.05, there is insufficient evidence of prevalence differences.")
     print("This is an unadjusted association in the Cleveland sample, not a causal result.")
+    print(f"Summary saved to: {SUMMARY_PATH.relative_to(ROOT_DIR)}")
+    print(f"Figure saved to: {FIGURE_PATH.relative_to(ROOT_DIR)}")
 
 
 if __name__ == "__main__":

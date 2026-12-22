@@ -21,6 +21,8 @@
 | Non-anginal pain（非狭心症性疼痛） | 18 / 86 | 20.9%（13.7–30.7%） |
 | Asymptomatic（無症候性） | 105 / 144 | 72.9%（65.1–79.5%） |
 
+![胸痛タイプ別の心疾患有病割合。エラーバーは95% Wilson信頼区間を示す。](results/q1/prevalence_by_chest_pain.png)
+
 胸痛タイプと心疾患の有無には統計的に有意な関連が認められた
 （Pearson χ²(3) = 81.816, p = 1.252 × 10⁻¹⁷）。
 心疾患の有病割合は、無症候性群で最も高かった。
@@ -39,6 +41,8 @@ Clevelandデータでは、心疾患の有病割合は胸痛タイプによっ�
 python scripts/clean_cleveland.py data/processed.cleveland.data data/cleveland_clean.csv
 python analysis_q1.py
 ```
+
+解析スクリプトは、割合と95%信頼区間のCSV（[`summary.csv`](results/q1/summary.csv)）と上のグラフを `results/q1/` に出力する。
 
 ---
 
@@ -64,6 +68,8 @@ To examine whether heart-disease prevalence differs among patients with differen
 | Atypical angina | 9 / 50 | 18.0% (9.8–30.8%) |
 | Non-anginal pain | 18 / 86 | 20.9% (13.7–30.7%) |
 | Asymptomatic | 105 / 144 | 72.9% (65.1–79.5%) |
+
+The figure above shows prevalence with 95% Wilson confidence intervals.
 
 Heart-disease status was significantly associated with chest-pain type
 (Pearson χ²(3) = 81.816, p = 1.252 × 10⁻¹⁷).
